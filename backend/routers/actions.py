@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Depends
+from middleware.auth import verify_telegram_auth
 import requests
 import os
 import logging
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(verify_telegram_auth)])
 logger = logging.getLogger(__name__)
 
 

@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Depends
+from middleware.auth import verify_telegram_auth
+import re
 from pymongo import MongoClient
 from bson import ObjectId
 from datetime import datetime, timezone
 import os
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(verify_telegram_auth)])
 
 MONGO_URL = os.environ.get("MONGO_URL")
 DB_NAME = os.environ.get("DB_NAME", "reshala_support")
@@ -80,7 +82,7 @@ def delete_article(article_id: str):
 
 @router.get("/search/{query}")
 def search_articles(query: str):
-    regex = {"$regex": query, "$options": "i"}
+    regex = {"$regex": re.escape(query), "$options": "i"}
     articles = list(db.knowledge_base.find(
         {"$or": [{"title": regex}, {"content": regex}, {"category": regex}]}
     ).sort("updated_at", -1).limit(20))
