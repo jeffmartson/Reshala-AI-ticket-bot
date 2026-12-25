@@ -6,10 +6,11 @@ Bedolaga API Router — проверка баланса и история поп
 - Эндпоинт баланса: GET /users/{telegram_id}
 - Эндпоинт транзакций: GET /transactions?user_id={bedolaga_id}
 """
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from middleware.auth import verify_telegram_auth
 from utils.bedolaga_api import fetch_bedolaga_balance, fetch_bedolaga_transactions
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(verify_telegram_auth)])
 
 @router.get("/balance/{telegram_id}")
 async def get_balance(telegram_id: int):

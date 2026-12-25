@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Body, Depends, HTTPException
 from middleware.auth import verify_telegram_auth
 
 import sys
@@ -8,7 +8,13 @@ import os
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 from utils.db_config import get_db, get_settings
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(verify_telegram_auth)])
+
+ALLOWED_PROVIDER_UPDATE_FIELDS = frozenset({
+    "enabled", "priority", "models", "default_model", "selected_model",
+    "vision_model", "display_name", "active_key_index",
+    "temperature", "max_tokens", "timeout", "label",
+})
 db = get_db()
 
 
@@ -55,7 +61,7 @@ def update_settings(data: dict = Body(...), user_data: dict = Depends(verify_tel
 def get_providers():
     providers = list(db.ai_providers.find({}, {"_id": 0}))
     for p in providers:
-        keys = p.get("api_keys", [])
+        keys = p.pop("api_keys", [])
         p["keys_count"] = len(keys)
         p["api_keys_masked"] = [k[:8] + "..." + k[-4:] if len(k) > 12 else "***" for k in keys]
     return {"providers": providers}
@@ -63,8 +69,10 @@ def get_providers():
 
 @router.put("/providers/{name}")
 def update_provider(name: str, data: dict = Body(...)):
-    protected = ["_id", "name"]
-    update = {k: v for k, v in data.items() if k not in protected}
+    forbidden = sorted(k for k in data.keys() if k not in ALLOWED_PROVIDER_UPDATE_FIELDS)
+    if forbidden:
+        raise HTTPException(status_code=400, detail=f"Forbidden provider fields: {forbidden}")
+    update = {k: v for k, v in data.items() if k in ALLOWED_PROVIDER_UPDATE_FIELDS}
     if not update:
         return {"ok": False, "error": "nothing to update"}
     db.ai_providers.update_one({"name": name}, {"$set": update})
