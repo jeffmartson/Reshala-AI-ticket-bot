@@ -19,7 +19,7 @@ EMERGENT_LLM_KEY = None
 try:
     from emergentintegrations.llm.chat import LlmChat, UserMessage
     import os
-    EMERGENT_LLM_KEY = os.environ.get("EMERGENT_LLM_KEY", "sk-emergent-f2c59A63a8639De58B")
+    EMERGENT_LLM_KEY = os.environ.get("EMERGENT_LLM_KEY")
 except ImportError:
     logger.warning("emergentintegrations not available, using direct API calls")
 

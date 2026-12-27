@@ -137,3 +137,6 @@ cython_debug/
 # Tasks
 .tasks/
 
+
+# Runtime bot state
+bot_data/*.pickle
