@@ -1,6 +1,6 @@
 python-telegram-bot>=21.11
 pymongo>=4.10.1
-motor>=3.3.0
+motor>=3.7.0
 fastapi>=0.115.12
 uvicorn>=0.34.0
 python-multipart>=0.0.22
